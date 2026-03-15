@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slycore</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            --bg: #06080d;
+            --surface: #0d1117;
+            --border: #161b22;
+            --text: #f0f6fc;
+            --dim: #7d8590;
+            --cyan: #00e5ff;
+            --blue: #388bfd;
+            --red: #ff4757;
+            --green: #3fb950;
+            --purple: #a371f7;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Glow orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .orb-1 { width: 600px; height: 600px; background: rgba(0, 229, 255, 0.04); top: -200px; right: -200px; }
+        .orb-2 { width: 500px; height: 500px; background: rgba(163, 113, 247, 0.03); bottom: -100px; left: -150px; }
+
+        /* Nav */
+        nav {
+            padding: 1rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--cyan);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .nav-cta {
+            padding: 0.45rem 1.1rem;
+            background: rgba(0, 229, 255, 0.08);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: 6px;
+            color: var(--cyan);
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .nav-cta:hover {
+            background: rgba(0, 229, 255, 0.15);
+            border-color: var(--cyan);
+        }
+
+        /* Main content — fills remaining viewport */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 2rem 1rem;
+            position: relative;
+            z-index: 1;
+            gap: 1.8rem;
+        }
+
+        h1 {
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+        }
+
+        h1 .gr {
+            background: linear-gradient(135deg, var(--cyan), var(--blue), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sub {
+            font-size: 1rem;
+            color: var(--dim);
+            max-width: 460px;
+            line-height: 1.5;
+        }
+
+        .sub code {
+            color: var(--cyan);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+        }
+
+        /* Terminal */
+        .term {
+            width: min(90vw, 680px);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .term-bar {
+            padding: 0.5rem 0.9rem;
+            background: rgba(255,255,255,0.02);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot { width: 7px; height: 7px; border-radius: 50%; }
+        .dot.r { background: #ff5f57; }
+        .dot.y { background: #febc2e; }
+        .dot.g { background: #28c840; }
+
+        .term-bar span {
+            margin-left: 8px;
+            color: var(--dim);
+            font-size: 0.65rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .term-body {
+            padding: 0.9rem 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            line-height: 1.9;
+            overflow-x: auto;
+        }
+
+        .t-time { color: var(--dim); }
+        .t-rule { color: var(--blue); }
+        .t-crit { color: var(--red); font-weight: 500; }
+        .t-high { color: #f0883e; font-weight: 500; }
+        .t-msg { color: var(--dim); }
+        .t-ok { color: var(--green); font-weight: 500; }
+
+        /* Stats strip */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 1.8rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--cyan);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.6rem;
+            color: var(--dim);
+            margin-top: 0.3rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* CTA */
+        .cta-row {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            padding: 0.7rem 2rem;
+            background: var(--cyan);
+            color: var(--bg);
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.25);
+        }
+
+        .cta-sub {
+            color: var(--dim);
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 0.8rem;
+            color: var(--dim);
+            font-size: 0.6rem;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 0.8rem 1.5rem; }
+            .main { gap: 1.2rem; padding: 0 1rem 0.5rem; }
+            .stats { gap: 1.5rem; }
+            .stat-val { font-size: 1.4rem; }
+            .cta-row { flex-direction: column; gap: 0.8rem; }
+        }
+
+        @media (max-height: 700px) {
+            .main { gap: 1rem; }
+            h1 { font-size: clamp(1.8rem, 4vw, 3rem); }
+            .sub { font-size: 0.85rem; }
+            .term-body { font-size: 0.65rem; line-height: 1.7; padding: 0.7rem 0.8rem; }
+            .stat-val { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<nav>
+    <div class="logo">slycore_</div>
+    <a href="mailto:shaulbh86@gmail.com" class="nav-cta">Get Early Access</a>
+</nav>
+
+<div class="main">
+    <h1>Runtime security<br>for <span class="gr">AI Accelerators</span></h1>
+    <p class="sub">The only runtime security solution built for <code>GPU</code> <code>TPU</code> <code>Neuron</code> workloads.</p>
+
+    <div class="term">
+        <div class="term-bar">
+            <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+            <span>slycore-agent --watch</span>
+        </div>
+        <div class="term-body">
+<span class="t-time">14:23:45</span> <span class="t-rule">SLY-N-002</span> <span class="t-crit">CRIT</span> <span class="t-msg">[Neuron] cross-NC write from container uid=1000</span><br>
+<span class="t-time">14:23:45</span> <span class="t-rule">SLY-N-013</span> <span class="t-crit">CRIT</span> <span class="t-msg">[Neuron] printk injection &rarr; host dmesg poisoned</span><br>
+<span class="t-time">14:23:46</span> <span class="t-rule">SLY-T-001</span> <span class="t-high">HIGH</span> <span class="t-msg">[TPU] /dev/vfio/0 opened by unprivileged pod</span><br>
+<span class="t-time">14:23:47</span> <span class="t-rule">SLY-T-003</span> <span class="t-crit">CRIT</span> <span class="t-msg">[TPU] HBM sweep: 441 cross-tenant pages exposed</span><br>
+<span class="t-time">14:23:48</span> <span class="t-rule">SLY-G-017</span> <span class="t-crit">CRIT</span> <span class="t-msg">[NVIDIA] VRAM use-after-free &mdash; stale BAR1 mapping</span><br>
+<span class="t-time">14:23:49</span> <span class="t-ok">&check; KILLED</span> <span class="t-msg">PID 1 terminated. attack chain blocked.</span><br>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><div class="stat-val">44</div><div class="stat-label">Zero-days found</div></div>
+        <div class="stat"><div class="stat-val">3</div><div class="stat-label">Cloud platforms</div></div>
+        <div class="stat"><div class="stat-val">0</div><div class="stat-label">Competitors</div></div>
+        <div class="stat"><div class="stat-val">&lt;1ms</div><div class="stat-label">Detection latency</div></div>
+    </div>
+
+    <div class="cta-row">
+        <a href="mailto:shaulbh86@gmail.com" class="cta-btn">Request Live Demo</a>
+        <span class="cta-sub">see it break. see it detect.</span>
+    </div>
+</div>
+
+<footer>&copy; 2026 Slycore</footer>
+
+</body>
+</html>
